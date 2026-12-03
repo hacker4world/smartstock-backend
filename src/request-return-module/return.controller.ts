@@ -53,8 +53,7 @@ export class ReturnController {
   }
 
   @Post('list')
-  @UseGuards(PermissionsGuard)
-  @RequirePermission(PermissionName.ACCESS_REQUESTS_PAGE)
+  @UseGuards(JwtAuthGuard)
   async findFiltered(@Body() listDto: ListReturnDto): Promise<
     SuccessResponse<{
       items: Return[];

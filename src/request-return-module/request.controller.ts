@@ -58,8 +58,7 @@ export class ProductRequestController {
   }
 
   @Post('list')
-  @UseGuards(PermissionsGuard)
-  @RequirePermission(PermissionName.ACCESS_REQUESTS_PAGE)
+  @UseGuards(JwtAuthGuard)
   async list(@Body() listDto: ListProductRequestDto): Promise<
     SuccessResponse<{
       items: ProductRequest[];
