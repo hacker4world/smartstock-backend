@@ -67,6 +67,7 @@ export class ConstructionSiteService {
       total: number;
       page: number;
       pageSize: number;
+      lastPage: boolean;
     }>
   > {
     const maxPageSize = this.configService.get<number>('PAGE_SIZE', 20);
@@ -98,8 +99,10 @@ export class ConstructionSiteService {
       take: pageSize,
     });
 
+    const lastPage = page * pageSize >= total;
+
     return successResponse(
-      { items, total, page, pageSize },
+      { items, total, page, pageSize, lastPage },
       'Chantiers récupérés avec succès',
     );
   }

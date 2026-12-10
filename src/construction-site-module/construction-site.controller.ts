@@ -58,6 +58,7 @@ export class ConstructionSiteController {
       total: number;
       page: number;
       pageSize: number;
+      lastPage: boolean;
     }>
   > {
     return this.constructionSiteService.findFiltered(listConstructionSiteDto);

@@ -149,6 +149,35 @@ export class ProductService {
     );
   }
 
+  /**
+   * Aggregated product statistics used by the dashboard cards:
+   * - totalProducts: every product in the catalog
+   * - limitedStockProducts: stock is below the product's own minimum stock
+   * - outOfStockProducts: stock is exactly zero
+   */
+  async findStats(): Promise<
+    SuccessResponse<{
+      totalProducts: number;
+      limitedStockProducts: number;
+      outOfStockProducts: number;
+    }>
+  > {
+    const [totalProducts, limitedStockProducts, outOfStockProducts] =
+      await Promise.all([
+        this.productRepository.count(),
+        this.productRepository
+          .createQueryBuilder('product')
+          .where('product.stock < product.minimumStock')
+          .getCount(),
+        this.productRepository.count({ where: { stock: 0 } }),
+      ]);
+
+    return successResponse(
+      { totalProducts, limitedStockProducts, outOfStockProducts },
+      'Statistiques des produits récupérées avec succès',
+    );
+  }
+
   async findOne(id: number): Promise<SuccessResponse<Product>> {
     const product = await this.findOneEntity(id);
     return successResponse(product, 'Produit récupéré avec succès');

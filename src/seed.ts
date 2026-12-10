@@ -11,7 +11,10 @@ import { Product } from './product-module/entities/product.entity';
 import { Unit } from './configuration-module/entities/unit.entity';
 import { Warehouse } from './configuration-module/entities/warehouse.entity';
 import { Category } from './classification-module/entities/category.entity';
+import { Family } from './classification-module/entities/family.entity';
+import { Subfamily } from './classification-module/entities/subfamily.entity';
 import { Supplier } from './supplier-manufacturer-module/entities/supplier.entity';
+import { Manufacturer } from './supplier-manufacturer-module/entities/manufacturer.entity';
 
 async function bootstrap() {
   const app = await NestFactory.createApplicationContext(AppModule);
@@ -30,11 +33,20 @@ async function bootstrap() {
   const warehouseRepository = app.get<Repository<Warehouse>>(
     getRepositoryToken(Warehouse),
   );
+  const familyRepository = app.get<Repository<Family>>(
+    getRepositoryToken(Family),
+  );
+  const subfamilyRepository = app.get<Repository<Subfamily>>(
+    getRepositoryToken(Subfamily),
+  );
   const categoryRepository = app.get<Repository<Category>>(
     getRepositoryToken(Category),
   );
   const supplierRepository = app.get<Repository<Supplier>>(
     getRepositoryToken(Supplier),
+  );
+  const manufacturerRepository = app.get<Repository<Manufacturer>>(
+    getRepositoryToken(Manufacturer),
   );
   // ── Create "Super admin" role with all permissions ──
   let superAdminRole = await roleRepository.findOne({
@@ -106,6 +118,154 @@ async function bootstrap() {
       'ℹ️  Super admin account already exists, skipping account creation.',
     );
   }
+
+  // ── Create 5 families, 10 subfamilies each, 15 categories each ──
+  const existingFamilies = await familyRepository.find();
+  const familyByName = new Map(existingFamilies.map((f) => [f.name, f]));
+
+  const targetFamilyNames = Array.from(
+    { length: 5 },
+    (_, fIdx) => `Family ${fIdx + 1}`,
+  );
+  const missingFamilies = targetFamilyNames
+    .filter((name) => !familyByName.has(name))
+    .map((name) => familyRepository.create({ name }));
+
+  if (missingFamilies.length > 0) {
+    const saved = await familyRepository.save(missingFamilies);
+    saved.forEach((f) => familyByName.set(f.name, f));
+  }
+
+  const targetFamilies = targetFamilyNames.map(
+    (name) => familyByName.get(name)!,
+  );
+
+  const existingSubfamilies = await subfamilyRepository.find();
+  const subfamilyByKey = new Map(
+    existingSubfamilies.map((sf) => [`${sf.family.id}:${sf.name}`, sf]),
+  );
+
+  const missingSubfamilies: Subfamily[] = [];
+  const targetSubfamilyMeta: Array<{
+    key: string;
+    fNum: number;
+    sNum: number;
+  }> = [];
+
+  targetFamilies.forEach((family, fIdx) => {
+    for (let sIdx = 0; sIdx < 10; sIdx++) {
+      const name = `Subfamily ${fIdx + 1}.${sIdx + 1}`;
+      const key = `${family.id}:${name}`;
+      targetSubfamilyMeta.push({ key, fNum: fIdx + 1, sNum: sIdx + 1 });
+      if (!subfamilyByKey.has(key)) {
+        missingSubfamilies.push(
+          subfamilyRepository.create({ name, family: { id: family.id } }),
+        );
+      }
+    }
+  });
+
+  if (missingSubfamilies.length > 0) {
+    const saved = await subfamilyRepository.save(missingSubfamilies);
+    saved.forEach((sf) => subfamilyByKey.set(`${sf.family.id}:${sf.name}`, sf));
+  }
+
+  const existingCategories = await categoryRepository.find();
+  const existingCategoryKeys = new Set(
+    existingCategories.map((c) => `${c.subfamily.id}:${c.name}`),
+  );
+
+  const missingCategories: Category[] = [];
+  for (const { key, fNum, sNum } of targetSubfamilyMeta) {
+    const subfamily = subfamilyByKey.get(key)!;
+    for (let cIdx = 0; cIdx < 15; cIdx++) {
+      const name = `Category ${fNum}.${sNum}.${cIdx + 1}`;
+      const catKey = `${subfamily.id}:${name}`;
+      if (!existingCategoryKeys.has(catKey)) {
+        missingCategories.push(
+          categoryRepository.create({ name, subfamily: { id: subfamily.id } }),
+        );
+      }
+    }
+  }
+
+  if (missingCategories.length > 0) {
+    await categoryRepository.save(missingCategories, { chunk: 100 });
+  }
+
+  if (
+    missingFamilies.length > 0 ||
+    missingSubfamilies.length > 0 ||
+    missingCategories.length > 0
+  ) {
+    console.log(
+      `✅ Seeded ${missingFamilies.length} families, ${missingSubfamilies.length} subfamilies, and ${missingCategories.length} categories.`,
+    );
+  } else {
+    console.log(
+      'ℹ️  All 5 families, 50 subfamilies, and 750 categories already exist, skipping.',
+    );
+  }
+
+  // ── Create 20 units (even if other rows exist) ──
+  const existingUnitNames = new Set(
+    (await unitRepository.find()).map((u) => u.name),
+  );
+  const missingUnits = Array.from({ length: 20 }, (_, idx) => `Unit ${idx + 1}`)
+    .filter((name) => !existingUnitNames.has(name))
+    .map((name) => unitRepository.create({ name }));
+
+  if (missingUnits.length > 0) {
+    await unitRepository.save(missingUnits);
+    console.log(`✅ Seeded ${missingUnits.length} units.`);
+  } else {
+    console.log('ℹ️  All 20 seeded units already exist, skipping.');
+  }
+
+  // ── Create 20 warehouses / dépôts (even if other rows exist) ──
+  const existingWarehouseNames = new Set(
+    (await warehouseRepository.find()).map((w) => w.name),
+  );
+  const missingWarehouses = Array.from(
+    { length: 20 },
+    (_, idx) => `Dépôt ${idx + 1}`,
+  )
+    .filter((name) => !existingWarehouseNames.has(name))
+    .map((name) => warehouseRepository.create({ name }));
+
+  if (missingWarehouses.length > 0) {
+    await warehouseRepository.save(missingWarehouses);
+    console.log(`✅ Seeded ${missingWarehouses.length} warehouses.`);
+  } else {
+    console.log('ℹ️  All 20 seeded warehouses already exist, skipping.');
+  }
+
+  // ── Always create 20 suppliers, even if the table already has rows ──
+  const supplierCountBefore = await supplierRepository.count();
+  const newSuppliers = Array.from({ length: 20 }, (_, idx) => {
+    const num = supplierCountBefore + idx + 1;
+    return supplierRepository.create({
+      name: `Fournisseur ${num}`,
+      contact: `0550${String(num).padStart(6, '0')}`,
+    });
+  });
+  await supplierRepository.save(newSuppliers);
+  console.log(`✅ Seeded 20 suppliers (total: ${supplierCountBefore + 20}).`);
+
+  // ── Always create 20 manufacturers, even if the table already has rows ──
+  const manufacturerCountBefore = await manufacturerRepository.count();
+  const newManufacturers = Array.from({ length: 20 }, (_, idx) => {
+    const num = manufacturerCountBefore + idx + 1;
+    return manufacturerRepository.create({
+      name: `Fabricant ${num}`,
+      contact: `0660${String(num).padStart(6, '0')}`,
+      address: `Adresse Fabricant ${num}`,
+    });
+  });
+  await manufacturerRepository.save(newManufacturers);
+  console.log(
+    `✅ Seeded 20 manufacturers (total: ${manufacturerCountBefore + 20}).`,
+  );
 
   // ── Create 50 fake products (skipped if any product already exists) ──
   const existingProducts = await productRepository.count();

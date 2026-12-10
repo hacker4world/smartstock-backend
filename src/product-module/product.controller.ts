@@ -44,6 +44,17 @@ export class ProductController {
     return this.productService.findAllOptions();
   }
 
+  @Get('stats')
+  findStats(): Promise<
+    SuccessResponse<{
+      totalProducts: number;
+      limitedStockProducts: number;
+      outOfStockProducts: number;
+    }>
+  > {
+    return this.productService.findStats();
+  }
+
   @Post('list')
   findFiltered(@Body() listProductDto: ListProductDto): Promise<
     SuccessResponse<{
