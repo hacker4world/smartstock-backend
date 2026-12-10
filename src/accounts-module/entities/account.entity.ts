@@ -14,7 +14,7 @@ import { Role } from '../../roles-module/entities/Role.entity';
 export class Account {
   @PrimaryGeneratedColumn()
   id: number;
-
+  
   @Column({ type: 'varchar', length: 255 })
   firstname: string;
 

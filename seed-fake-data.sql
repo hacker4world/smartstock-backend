@@ -16,7 +16,10 @@
 -- is empty. Timestamps are backdated randomly so the lists don't all look like
 -- they were created in the same second.
 -- =============================================================================
-
+--
+-- NOTE: This script is PostgreSQL-specific (DO $$ blocks, generate_series).
+-- The backend now targets MySQL — use `npm run seed` for MySQL instead.
+--
 BEGIN;
 
 -- ── 1. Units ─────────────────────────────────────────────────────────────────

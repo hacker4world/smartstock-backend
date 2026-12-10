@@ -1,4 +1,4 @@
-import { Product } from 'src/product-module/entities/product.entity';
+import { Product } from '../../product-module/entities/product.entity';
 import {
   Column,
   CreateDateColumn,
@@ -10,7 +10,7 @@ import {
 } from 'typeorm';
 import { ProductRequest } from './request.entity';
 
-@Entity()
+@Entity('request_items')
 export class RequestItem {
   @PrimaryGeneratedColumn()
   id: number;

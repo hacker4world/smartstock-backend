@@ -29,19 +29,24 @@ import { PermissionsModule } from './common/permissions/permissions.module';
     SharedJwtModule,
     PermissionsModule,
 
-    // Configure TypeORM connection to PostgreSQL
+    // Configure TypeORM connection to MySQL
     TypeOrmModule.forRootAsync({
       imports: [ConfigModule],
       inject: [ConfigService],
       useFactory: (configService: ConfigService) => ({
-        type: 'postgres',
+        type: 'mysql',
         host: configService.get<string>('DB_HOST'),
         port: configService.get<number>('DB_PORT'),
         username: configService.get<string>('DB_USERNAME'),
         password: configService.get<string>('DB_PASSWORD'),
         database: configService.get<string>('DB_DATABASE'),
-        autoLoadEntities: true,
-        synchronize: true,
+        charset: 'utf8mb4',
+        timezone: 'Z',
+        autoLoadEntities: false,
+        synchronize: false,
+        extra: {
+          allowPublicKeyRetrieval: true,
+        },
       }),
     }),
 
@@ -57,7 +62,7 @@ import { PermissionsModule } from './common/permissions/permissions.module';
     CalendarModule,
     RequestReturnModule,
     EventsModule,
-    RolesModule
+    RolesModule,
   ],
   controllers: [AppController],
   providers: [AppService],

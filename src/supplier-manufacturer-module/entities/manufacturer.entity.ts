@@ -4,7 +4,9 @@ import {
   Column,
   CreateDateColumn,
   UpdateDateColumn,
+  ManyToMany,
 } from 'typeorm';
+import { Product } from '../../product-module/entities/product.entity';
 
 @Entity('manufacturers')
 export class Manufacturer {
@@ -25,4 +27,7 @@ export class Manufacturer {
 
   @UpdateDateColumn()
   updatedAt: Date;
+
+  @ManyToMany(() => Product, (product) => product.manufacturers)
+  products: Product[];
 }

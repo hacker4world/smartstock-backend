@@ -1,4 +1,4 @@
-import { Product } from 'src/product-module/entities/product.entity';
+import { Product } from '../../product-module/entities/product.entity';
 import {
   Entity,
   PrimaryGeneratedColumn,

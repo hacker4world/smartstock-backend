@@ -8,12 +8,12 @@ import {
 import { Role } from './Role.entity';
 import { PermissionName } from '../permission.enum';
 
-@Entity()
+@Entity('permissions')
 export class Permission {
   @PrimaryGeneratedColumn()
   id: number;
 
-  @Column({ type: 'enum', enum: PermissionName, name: 'export_type' })
+  @Column({ type: 'enum', enum: PermissionName })
   name: PermissionName;
 
   @ManyToOne(() => Role, { nullable: false })

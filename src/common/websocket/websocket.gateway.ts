@@ -7,10 +7,18 @@ import {
 import { Server, Socket } from 'socket.io';
 import { JwtService } from '@nestjs/jwt';
 import { Logger } from '@nestjs/common';
+import { isOriginAllowed } from '../cors/cors.config';
 
 @WebSocketGateway({
   cors: {
-    origin: ['http://localhost:8081', 'http://localhost:8080'],
+    // Read at connection time so CORS_ORIGINS from .env is already loaded.
+    origin: (origin, callback) => {
+      if (isOriginAllowed(origin)) {
+        callback(null, true);
+      } else {
+        callback(new Error(`Origin ${origin} is not allowed by CORS`));
+      }
+    },
     credentials: true,
   },
   namespace: '/',

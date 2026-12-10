@@ -100,7 +100,9 @@ export class ProductService {
     const filters = listProductDto.filters;
     if (filters) {
       if (filters.name) {
-        query.andWhere('product.name ILIKE :name', {
+        // MySQL has no ILIKE; UPPER keeps the search case-insensitive
+        // regardless of the column collation.
+        query.andWhere('UPPER(product.name) LIKE UPPER(:name)', {
           name: `%${filters.name}%`,
         });
       }

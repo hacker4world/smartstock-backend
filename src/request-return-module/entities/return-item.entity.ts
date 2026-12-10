@@ -1,5 +1,5 @@
 // src/returns-module/entities/return-item.entity.ts
-import { Product } from 'src/product-module/entities/product.entity';
+import { Product } from '../../product-module/entities/product.entity';
 import {
   Column,
   CreateDateColumn,
@@ -11,7 +11,7 @@ import {
 } from 'typeorm';
 import { Return } from './return.entity';
 
-@Entity()
+@Entity('return_items')
 export class ReturnItem {
   @PrimaryGeneratedColumn()
   id: number;

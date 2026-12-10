@@ -6,7 +6,7 @@ import {
   UpdateDateColumn,
 } from 'typeorm';
 
-@Entity('events')
+@Entity('calendar_events')
 export class CustomEvent {
   @PrimaryGeneratedColumn()
   id: number;

@@ -9,7 +9,7 @@ import {
 import { Permission } from './Permission.entity';
 import { Account } from '../../accounts-module/entities/account.entity';
 
-@Entity()
+@Entity('roles')
 export class Role {
   @PrimaryGeneratedColumn()
   id: number;

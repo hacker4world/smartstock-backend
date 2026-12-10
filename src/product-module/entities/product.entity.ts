@@ -12,7 +12,8 @@ import {
 import { Unit } from '../../configuration-module/entities/unit.entity';
 import { Warehouse } from '../../configuration-module/entities/warehouse.entity';
 import { Category } from '../../classification-module/entities/category.entity';
-import { Supplier } from 'src/supplier-manufacturer-module/entities/supplier.entity';
+import { Supplier } from '../../supplier-manufacturer-module/entities/supplier.entity';
+import { Manufacturer } from '../../supplier-manufacturer-module/entities/manufacturer.entity';
 
 @Entity('products')
 export class Product {
@@ -29,6 +30,7 @@ export class Product {
   minimumStock: number;
 
   @Column({ type: 'decimal', precision: 12, scale: 2, default: 0 })
+@Column({ name: 'average_price' })
   averagePrice: number;
 
   @ManyToOne(() => Unit, { nullable: true, eager: true, onDelete: 'SET NULL' })
@@ -64,4 +66,12 @@ export class Product {
     inverseJoinColumn: { name: 'supplierId', referencedColumnName: 'id' },
   })
   suppliers: Supplier[];
+
+  @ManyToMany(() => Manufacturer, (manufacturer) => manufacturer.products)
+  @JoinTable({
+    name: 'product_manufacturers',
+    joinColumn: { name: 'productId', referencedColumnName: 'id' },
+    inverseJoinColumn: { name: 'manufacturerId', referencedColumnName: 'id' },
+  })
+  manufacturers: Manufacturer[];
 }

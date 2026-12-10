@@ -4,13 +4,14 @@ import { ValidationPipe } from '@nestjs/common';
 import cookieParser from 'cookie-parser';
 import { join } from 'path';
 import { NestExpressApplication } from '@nestjs/platform-express';
+import { getAllowedOrigins } from './common/cors/cors.config';
 
 async function bootstrap() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
 
-  // Enable CORS for frontend
+  // Enable CORS for the origins listed in CORS_ORIGINS (comma-separated)
   app.enableCors({
-    origin: ['http://localhost:8081', 'http://localhost:8080'],
+    origin: getAllowedOrigins(),
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
     credentials: true,
   });

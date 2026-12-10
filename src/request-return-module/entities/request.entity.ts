@@ -9,10 +9,10 @@ import {
   UpdateDateColumn,
 } from 'typeorm';
 import { RequestItem } from './request-items.entity';
-import { ConstructionSite } from 'src/construction-site-module/entities/construction-site.entity';
-import { Account } from 'src/accounts-module/entities/account.entity';
+import { ConstructionSite } from '../../construction-site-module/entities/construction-site.entity';
+import { Account } from '../../accounts-module/entities/account.entity';
 
-@Entity()
+@Entity('product_request')
 export class ProductRequest {
   @PrimaryGeneratedColumn()
   id: number;
