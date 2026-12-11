@@ -35,17 +35,17 @@ export class Import {
   bonDeLivraison: string;
 
   @ManyToOne(() => Supplier, {
-    nullable: false,
+    nullable: true,
     eager: true,
-    onDelete: 'CASCADE',
+    onDelete: 'SET NULL',
   })
   @JoinColumn({ name: 'supplierId' })
-  supplier: Supplier;
+  supplier: Supplier | null;
 
   @ManyToOne(() => Manufacturer, {
-    nullable: false,
+    nullable: true,
     eager: true,
-    onDelete: 'CASCADE',
+    onDelete: 'SET NULL',
   })
   @JoinColumn({ name: 'manufacturerId' })
   manufacturer: Manufacturer;
