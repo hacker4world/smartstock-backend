@@ -19,9 +19,9 @@
     "test:cov": "jest --coverage",
     "test:debug": "node --inspect-brk -r tsconfig-paths/register -r ts-node/register node_modules/.bin/jest --runInBand",
     "test:e2e": "jest --config ./test/jest-e2e.json",
-    "migration:show": "typeorm migration:show -d dist/data-source.js",
+    "migration:generate": "typeorm migration:generate -d dist/data-source.js src/migrations/Init",
     "migration:run": "typeorm migration:run -d dist/data-source.js",
-    "inject-admin": "npx ts-node -r tsconfig-paths/register src/scripts/inject-admin.ts"
+    "inject-admin": "node dist/scripts/inject-admin"
   },
   "dependencies": {
     "@nestjs/common": "^11.0.1",

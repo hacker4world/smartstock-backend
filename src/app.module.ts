@@ -43,7 +43,7 @@ import { PermissionsModule } from './common/permissions/permissions.module';
         charset: 'utf8mb4',
         timezone: 'Z',
         autoLoadEntities: true,
-        synchronize: true,
+        synchronize: false,
         extra: {
           allowPublicKeyRetrieval: true,
         },
