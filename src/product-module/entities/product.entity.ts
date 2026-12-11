@@ -29,8 +29,13 @@ export class Product {
   @Column({ type: 'decimal', precision: 12, scale: 2, default: 0 })
   minimumStock: number;
 
-  @Column({ type: 'decimal', precision: 12, scale: 2, default: 0 })
-@Column({ name: 'average_price' })
+  @Column({
+    name: 'average_price',
+    type: 'decimal',
+    precision: 12,
+    scale: 2,
+    default: 0,
+  })
   averagePrice: number;
 
   @ManyToOne(() => Unit, { nullable: true, eager: true, onDelete: 'SET NULL' })

@@ -10,8 +10,14 @@ async function bootstrap() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
 
   // Enable CORS for the origins listed in CORS_ORIGINS (comma-separated)
+
+  const origins = getAllowedOrigins()
+
+  console.log(origins);
+  
+
   app.enableCors({
-    origin: getAllowedOrigins(),
+    origin: origins,
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
     credentials: true,
   });

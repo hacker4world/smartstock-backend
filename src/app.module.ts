@@ -42,8 +42,8 @@ import { PermissionsModule } from './common/permissions/permissions.module';
         database: configService.get<string>('DB_DATABASE'),
         charset: 'utf8mb4',
         timezone: 'Z',
-        autoLoadEntities: false,
-        synchronize: false,
+        autoLoadEntities: true,
+        synchronize: true,
         extra: {
           allowPublicKeyRetrieval: true,
         },

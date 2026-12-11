@@ -4,8 +4,6 @@ import path from 'path';
 
 dotenv.config();
 
-console.log(path.join(__dirname, '**/*.entity{.ts,.js}'))
-
 export const AppDataSource = new DataSource({
   type: 'mysql',
   host: process.env.DB_HOST,
@@ -14,6 +12,6 @@ export const AppDataSource = new DataSource({
   password: process.env.DB_PASSWORD,
   database: process.env.DB_DATABASE,
   entities: [path.join(__dirname, '**/*.entity{.ts,.js}')],
-  migrations: ['src/migrations/*.ts'],
+  migrations: [path.join(__dirname, 'migrations/*{.ts,.js}')],
   synchronize: false, // must be false for production
 });
